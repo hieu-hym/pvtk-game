@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phong Vân Kỳ Ảo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:#101923;color:#eee4cf;font:16px/1.5 system-ui;display:grid;place-items:center;padding:24px}main{width:min(100%,420px);padding:28px;background:#172637;border:1px solid #8f7950;border-radius:12px}h1{font:30px Georgia;color:#e7c77e;margin:0 0 24px}label{display:block;margin:16px 0 6px}input,button,a.action{width:100%;font:inherit;padding:12px;border-radius:6px}input{background:#0d1722;border:1px solid #627084;color:white}button,a.action{margin-top:16px;background:#d8b66c;border:0;color:#152030;cursor:pointer;display:block;text-align:center;text-decoration:none}a{color:#e7c77e}nav{margin-top:20px;display:flex;gap:18px;flex-wrap:wrap}#status{color:#ffd6bb}[hidden]{display:none!important}small{color:#bec8d4}
+</style>
+<main><h1>Phong Vân Kỳ Ảo</h1><h2 id="title">Đăng nhập</h2><p id="status" role="status"></p>
+<form id="form"><div id="username-field"><label for="username">Tên tài khoản</label><input id="username" autocomplete="username" minlength="3" maxlength="32" pattern="[a-zA-Z0-9_]+" required></div>
+<div id="current-field" hidden><label for="current">Mật khẩu hiện tại</label><input id="current" type="password" autocomplete="current-password" maxlength="128"></div>
+<label for="password" id="password-label">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required>
+<div id="claim-field" hidden><label for="claim">Mã chuyển tài khoản cũ</label><input id="claim" autocomplete="off" maxlength="128"><small>Người chơi cũ dùng mã do quản trị viên cấp sau khi xác minh chủ tài khoản. Tài khoản mới để trống.</small></div>
+<button id="submit">Đăng nhập</button></form>
+<div id="signed" hidden><a class="action" href="/play">Vào game</a><a class="action" id="admin" href="/admin" hidden>Quản trị game</a><nav><a href="/account">Đổi mật khẩu</a><a href="/logout">Đăng xuất</a></nav></div>
+<button id="logout" hidden>Đăng xuất</button><nav id="nav"><a href="/login">Đăng nhập</a><a href="/register">Đăng ký</a></nav></main>
+<script>
+const el=id=>document.getElementById(id);const path=location.pathname;const register=path==='/register';const change=path==='/account';const logout=path==='/logout'||path==='/signout-with-chatgpt';
+const returnPath=new URLSearchParams(location.search).get('return_to');const destination=returnPath==='/admin'?'/admin':'/play';
+if(register){el('title').textContent='Đăng ký';el('submit').textContent='Tạo tài khoản';el('claim-field').hidden=false;el('password').autocomplete='new-password';}
+if(change){el('title').textContent='Đổi mật khẩu';el('username-field').hidden=true;el('username').required=false;el('current-field').hidden=false;el('current').required=true;el('password-label').textContent='Mật khẩu mới';el('password').autocomplete='new-password';el('submit').textContent='Lưu mật khẩu';}
+async function post(path,data){const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw Error(result.error||'Thao tác thất bại.');return result;}
+el('form').onsubmit=async event=>{event.preventDefault();el('submit').disabled=true;el('status').textContent='Đang xử lý…';try{await post(change?'/auth/password':register?'/auth/register':'/auth/login',{username:el('username').value,password:el('password').value,currentPassword:el('current').value,claimCode:el('claim').value});location.replace(destination);}catch(error){el('status').textContent=error.message;el('submit').disabled=false;}};
+el('logout').onclick=async()=>{try{await post('/auth/logout',{});location.replace('/login');}catch(error){el('status').textContent=error.message;}};
+(async()=>{try{const session=await fetch('/api/game/session').then(r=>r.json());if(logout){el('title').textContent='Đăng xuất';el('form').hidden=true;el('logout').hidden=false;return;}if(change&&!session.authenticated){location.replace('/login');return;}if(session.authenticated&&!change){el('title').textContent='Đã đăng nhập';el('form').hidden=true;el('nav').hidden=true;el('signed').hidden=false;const admin=await fetch('/api/admin/session');el('admin').hidden=!admin.ok;}}catch{el('status').textContent='Chưa kết nối được máy chủ.';}})();
+</script></html>

@@ -1,0 +1,188 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795064400000,
+      "tag": "0000_game_saves",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795064400001,
+      "tag": "0001_game_party",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795064400002,
+      "tag": "0002_game_native_battle",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795064400003,
+      "tag": "0003_game_inventory_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795064400004,
+      "tag": "0004_game_coop_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795064400005,
+      "tag": "0005_game_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795064400006,
+      "tag": "0006_game_mail",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795064400007,
+      "tag": "0007_game_dungeon_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795064400008,
+      "tag": "0008_game_friends",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795064400009,
+      "tag": "0009_game_private_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795064400010,
+      "tag": "0010_game_party_join_request",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795064400011,
+      "tag": "0011_game_party_steps",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1795064400012,
+      "tag": "0012_game_contact_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795173600000,
+      "tag": "0013_game_server_resets",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1795215600000,
+      "tag": "0014_item_sharing",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1795251600000,
+      "tag": "0015_game_legion_runs",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1795564800000,
+      "tag": "0016_recall_red_sword_fan",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1795564800001,
+      "tag": "0017_recall_phi_canh_red",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1795564800002,
+      "tag": "0018_recall_pets_rampage_books",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1795608000000,
+      "tag": "0019_game_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1795612200000,
+      "tag": "0023_announcement_deletions",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795619226304,
+      "tag": "0024_clear_rankings",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1795694400000,
+      "tag": "0025_native_notice",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1795747200000,
+      "tag": "0026_character_number",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1795759200000,
+      "tag": "0027_remove_pet_rampage",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1795782600000,
+      "tag": "0028_clear_legacy_zodiac_reward_flags",
+      "breakpoints": true
+    }
+  ]
+}

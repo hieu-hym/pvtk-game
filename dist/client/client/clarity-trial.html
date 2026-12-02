@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>世界 Online · 清晰平滑试用</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#eee;font:14px sans-serif}header{height:40px;display:flex;align-items:center;justify-content:center;gap:8px;background:#171c26}button,a{font:inherit;padding:5px 10px;border:1px solid #777;background:#2b3447;color:#eee;border-radius:4px;text-decoration:none}button[aria-pressed=true]{border-color:#e7bd59;color:#ffe7aa}iframe{display:block;border:0;width:100%;height:calc(100% - 40px)}#status{position:absolute;top:44px;left:4px;color:#bbb;background:#111;pointer-events:none;font-size:11px}#status:empty{display:none}</style>
+<header><button id="original" aria-pressed="false">原画质</button><button id="clear" aria-pressed="true">清晰平滑</button><a href="standalone.html">正常入口</a></header>
+<iframe id="game" title="游戏画质试用" src="standalone.html?clarity-trial=1" allow="autoplay; fullscreen"></iframe><span id="status">正在准备试用…</span>
+<script>
+(()=>{'use strict';
+ const frame=document.querySelector('#game'),status=document.querySelector('#status');let mode='clear',timer;
+ function refresh(){try{const w=frame.contentWindow;if(!w.__clarityTrial)return;w.__clarityTrial.mode=mode;for(const el of w.document.querySelectorAll('.egret-player'))el['egret-player']?.updateScreenSize();w.worldolRefreshViewport?.();status.textContent='';}catch(e){status.textContent='试用入口未就绪';}}
+ for(const name of ['original','clear'])document.querySelector('#'+name).onclick=()=>{mode=name;for(const id of ['original','clear'])document.querySelector('#'+id).setAttribute('aria-pressed',String(id===mode));refresh();};
+ frame.addEventListener('load',()=>{clearInterval(timer);timer=setInterval(()=>{
+  const w=frame.contentWindow;if(!w.runEgretOptions?.calculateCanvasScaleFactor)return;
+  clearInterval(timer);const options=w.runEgretOptions,original=options.calculateCanvasScaleFactor;
+  const state=w.__clarityTrial={mode,revision:'smooth-clarity-trial-v1',pixelBudget:8000000,originalFactor:null,factor:null,capped:false};
+  function installScreenHook(){
+   const Type=w.egret?.web?.WebPlayer;if(!Type||Type.prototype.__clarityScreenTrial)return;
+   const update=Type.prototype.updateScreenSize;Type.prototype.__clarityScreenTrial=true;
+   Type.prototype.updateScreenSize=function(){
+    const result=update.apply(this,arguments),stage=this.stage,canvas=this.canvas,display=stage?.$displayList;
+    if(state.mode==='original'||canvas.userTyping||!display||!this.player)return result;
+    const rect=this.container.getBoundingClientRect(),W=stage.stageWidth,H=stage.stageHeight;
+    const transform=w.egret.web.getPrefixStyleName('transform'),m=new w.DOMMatrix(canvas.style[transform]);
+    // The adapter rounds the display rectangle too; use that same rectangle
+    // rather than the container or a buffer left over from the previous mode.
+    const size=w.egret.sys.screenAdapter.calculateStageSize(stage.$scaleMode,rect.width,rect.height,this.playerOption.contentWidth,this.playerOption.contentHeight);
+    const oldX=Math.ceil(size.displayWidth/W*w.egret.sys.DisplayList.$canvasScaleFactor),oldY=Math.ceil(size.displayHeight/H*w.egret.sys.DisplayList.$canvasScaleFactor);
+    if(!(W>0&&H>0&&oldX>0&&oldY>0))return result;
+    let x=Math.max(oldX,rect.width*(w.devicePixelRatio||1)/W)*1.25,y=Math.max(oldY,rect.height*(w.devicePixelRatio||1)/H)*1.25;
+    x=Math.min(3,x);y=Math.min(3,y);
+    const limit=Math.min(1,Math.sqrt(state.pixelBudget/(W*H*x*y)));x=Math.max(oldX,x*limit);y=Math.max(oldY,y*limit);
+    state.originalRootScale=[oldX,oldY];state.rootScale=[x,y];state.capped=limit<1;state.logical=[W,H];
+    if(x===oldX&&y===oldY)return result;
+    // Egret rounds its CSS-to-buffer multiplier to whole numbers. Apply a
+    // fractional backing scale explicitly, compensating the CSS matrix so
+    // layout, orientation and CSS-pixel touch coordinates remain unchanged.
+    m.a*=oldX/x;m.b*=oldX/x;m.c*=oldY/y;m.d*=oldY/y;
+    w.egret.sys.DisplayList.$setCanvasScale(x,y);this.player.updateStageSize(W,H);canvas.style[transform]=m.toString();
+    return result;
+   };
+  }
+  options.calculateCanvasScaleFactor=function(context){
+   const base=original.call(this,context);state.originalFactor=base;
+   installScreenHook();state.factor=base;return base;
+  };
+  // Retain every existing smoothing-enabled/disabled decision. Only request
+  // a higher-quality minification filter on contexts already using smoothing.
+  const proto=w.CanvasRenderingContext2D?.prototype,draw=proto?.drawImage,qualities=new WeakMap();
+  if(draw)proto.drawImage=function(...args){if(!qualities.has(this))qualities.set(this,this.imageSmoothingQuality);if(this.imageSmoothingEnabled)this.imageSmoothingQuality=state.mode==='clear'?'high':qualities.get(this);return draw.apply(this,args);};
+  refresh();
+ },50);});
+ window.addEventListener('pagehide',()=>clearInterval(timer));
+})();
+</script></html>

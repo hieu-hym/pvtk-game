@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi" data-sign-in-url="/login?return_to=%2F" data-game-url="/play" data-sign-out-url="/logout?return_to=%2F">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Phong Vân Kỳ Ảo</title>
+  <link rel="stylesheet" href="/gateway/gateway.css">
+  <script src="/gateway/gateway.js" defer></script>
+</head>
+<body>
+  <main class="gateway" aria-labelledby="game-title">
+    <div class="gateway-content">
+      <h1 id="game-title">Phong Vân Kỳ Ảo</h1>
+      <section class="panel" id="gateway-panel" aria-label="Đăng nhập game" data-state="checking">
+        <p id="gateway-status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
+        <a class="action" id="sign-in" target="_top" hidden>Đăng ký / Đăng nhập tài khoản</a>
+        <button class="action" id="retry" type="button" hidden>Thử lại</button>
+        <a class="action" id="enter" target="_top" hidden>Vào game</a>
+        <a class="secondary-action" id="sign-out" target="_top" hidden>Đăng xuất</a>
+        <details class="registration-help" open>
+          <summary>Đăng ký tài khoản và tạo nhân vật</summary>
+          <ol>
+            <li>Chọn <strong>Đăng ký / Đăng nhập tài khoản</strong>. Nếu chưa có tài khoản, chọn đăng ký trên trang ChatGPT.</li>
+            <li>Đăng nhập xong, hệ thống tự liên kết tài khoản game với tài khoản ChatGPT vừa dùng.</li>
+            <li>Chọn <strong>Vào game</strong>, sau đó <strong>Chọn nhân vật</strong> và <strong>Tạo nhân vật</strong>.</li>
+            <li>Nhập tên, chọn nhân vật theo giao diện, xác nhận tạo rồi chọn <strong>Vào game</strong>.</li>
+          </ol>
+          <p>Luôn dùng cùng tài khoản ChatGPT để vào lại nhân vật. Dữ liệu được lưu trên máy chủ; game không có xuất hoặc nhập nhân vật bằng tệp JSON. Mất quyền truy cập tài khoản đồng nghĩa không vào được nhân vật.</p>
+        </details>
+        <noscript>Hãy bật JavaScript để đăng nhập và tải bản lưu.</noscript>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

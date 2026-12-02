@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>头像框切换检查</title>
+<style>body{background:#20242b;color:#eee;font:16px sans-serif}canvas{image-rendering:pixelated;border:1px solid #666}</style>
+<p id="result">检查中</p><canvas id="preview" width="528" height="280"></canvas>
+<script>
+window.egret={BitmapData:function(canvas){this.canvas=canvas},Texture:function(){this._setBitmapData=function(data){this.canvas=data.canvas}}};
+window.eui={Image:function(){}};
+</script><script src="../web/legend-badge-layout.js?v=1"></script>
+<script>
+var hud={legendLevel:{text:'96',visible:true},legendCapFrame:{x:0,y:0,width:132,height:140,visible:false},children:[],addChild:function(child){this.children.push(child)}};
+var failures=[];
+function check(ok,message){if(!ok)failures.push(message)}
+[96,97,96,97,97].forEach(function(level){
+ hud.legendLevel.text=String(level);hud.legendCapFrame.visible=level>=97;alignClassicLegendBadge(hud);
+ check(hud.legendLevel.visible===(level<97),'原数字显隐 '+level);
+ if(hud.legendDigits)check(hud.legendDigits.visible===(level>=97),'新数字显隐 '+level);
+ if(level>=97){var d=hud.legendDigits;check(Math.abs(d.x+d.width/2-105.6)<0.001&&Math.abs(d.y+d.height/2-28)<0.001,'徽章中心');check(d.width<=18&&d.height<=14,'数字边界');}
+});
+check(hud.children.length===1,'重复创建数字');
+var ctx=document.getElementById('preview').getContext('2d'),art=new Image();
+art.onload=function(){ctx.imageSmoothingEnabled=false;[1,3].forEach(function(scale,i){var x=i*140;ctx.drawImage(art,x,0,132*scale,140*scale);var d=hud.legendDigits;ctx.drawImage(d.source.canvas,x+d.x*scale,d.y*scale,d.width*scale,d.height*scale)});document.getElementById('result').textContent=failures.length?'FAIL: '+failures.join(', '):'PASS：96→97→96→97，数字居中、显隐正确、无重复图层';};
+art.src='assets/classic-ui/legend-cap-portrait-ring.png';
+</script>

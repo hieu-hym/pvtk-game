@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { once } from 'node:events';
+import { openDatabase, installAuthentication } from './database.mjs';
+import { createApp } from './server.mjs';
+import { digest } from './auth.mjs';
+const directory = mkdtempSync(join(tmpdir(), 'pvtk-'));
+const filename = join(directory, 'game.sqlite');
+let db = openDatabase(filename);
+for (const name of readdirSync(new URL('../drizzle/', import.meta.url)).filter(n => n.endsWith('.sql')).sort()) db.sql.exec(readFileSync(new URL('../drizzle/' + name, import.meta.url), 'utf8'));
+installAuthentication(db);
+// Bản lưu cũ có dữ liệu pet để phát hiện thay đổi ngoài ý muốn khi nối tài khoản.
+const oldSave = JSON.stringify({ schema: 1, accountOwner: 'old-id', characters: [], petFixture: { skills: [6074, 6075] } });
+db.sql.prepare('INSERT INTO game_saves VALUES(?,?,?,?)').run('old-id', 7, oldSave, 1000);
+db.sql.prepare('INSERT INTO local_claims VALUES(?,?,?)').run(digest('test-claim'), 'old-id', Date.now() + 60000);
+let server = createApp({ db, origin: 'http://127.0.0.1:48753' });
+server.listen(48753, '127.0.0.1');
+await once(server, 'listening');
+const base = 'http://127.0.0.1:48753';
+const password = 'Test-password-2026';
+async function call(path, { body, cookie, headers = {}, method, status = 200 } = {}) {
+  const response = await fetch(base + path, { method: method || (body ? 'POST' : 'GET'), headers: { ...body ? { Origin: base, 'Content-Type': 'application/json' } : {}, ...cookie ? { Cookie: cookie } : {}, ...headers }, ...body ? { body: JSON.stringify(body) } : {}, redirect: 'manual' });
+  const text = await response.text();
+  assert.equal(response.status, status, path + ' ' + text.slice(0,250));
+  return { response, text, cookie: response.headers.get('set-cookie')?.split(';')[0], json: () => JSON.parse(text) };
+}
+try {
+  const guest = await call('/api/game/session', { headers: { 'OAI-Authenticated-User-Id': 'old-id', 'OAI-Authenticated-User-Email': 'admin@pvtk.local' } });
+  assert.equal(guest.json().authenticated, false);
+  await call('/api/admin/session', { status: 401 });
+  await call('/auth/register', { body: { username: 'player', password }, headers: { Origin: 'https://evil.invalid' }, status: 403 });
+  const created = await call('/auth/register', { body: { username: 'player', password, role: 'admin', id: 'old-id' } });
+  const playerCookie = created.cookie;
+  assert.equal(created.json().role, 'player');
+  assert.notEqual(created.json().userId, 'old-id');
+  await call('/api/admin/session', { cookie: playerCookie, headers: { 'OAI-Authenticated-User-Email': 'admin@pvtk.local' }, status: 403 });
+  await call('/auth/register', { body: { username: 'PLAYER', password }, status: 409 });
+  await call('/auth/login', { body: { username: 'player', password: 'Wrong-password-2026' }, status: 401 });
+  await call('/auth/login', { body: { username: 'PLAYER', password } });
+  const transferred = await call('/auth/register', { body: { username: 'oldplayer', password, claimCode: 'test-claim' } });
+  assert.equal(transferred.json().userId, 'old-id');
+  const save = await call('/api/game/save', { cookie: transferred.cookie, headers: { 'X-Game-Account': 'old-id' } });
+  assert.equal(save.json().revision, 7);
+  assert.equal(db.sql.prepare('SELECT save_json FROM game_saves WHERE user_id=?').get('old-id').save_json, oldSave);
+  await call('/auth/register', { body: { username: 'thief', password, claimCode: 'test-claim' }, status: 400 });
+  await call('/api/game/save', { cookie: transferred.cookie, headers: { 'X-Game-Account': 'other' }, status: 409 });
+  await call('/auth/password', { cookie: playerCookie, body: { currentPassword: password, password: 'Changed-password-2026' } });
+  assert.equal((await call('/api/game/session', { cookie: playerCookie })).json().authenticated, false);
+  await call('/auth/login', { body: { username: 'player', password }, status: 401 });
+  const newSession = await call('/auth/login', { body: { username: 'player', password: 'Changed-password-2026' } });
+  db.sql.prepare("UPDATE local_accounts SET role='admin' WHERE username='player'").run();
+  await call('/api/admin/session', { cookie: newSession.cookie });
+  const admin = await call('/admin', { cookie: newSession.cookie });
+  assert(admin.text.includes('Gửi trang bị'));
+  const catalog = await call('/api/admin/catalog', { cookie: newSession.cookie });
+  assert(catalog.json().items.length > 2000);
+  const burst = await Promise.all(['burst_a', 'burst_b', 'burst_c', 'burst_d'].map(username => call('/auth/register', { body: { username, password } })));
+  assert.equal(new Set(burst.map(result => result.json().userId)).size, 4);
+  await call('/api/game/health');
+  await call('/play', { cookie: newSession.cookie });
+  await call('/play', { status: 303 });
+  const page = await call('/'); assert(page.text.includes('Tên tài khoản'));
+  const packName = readdirSync(new URL('../dist/client/resources/', import.meta.url)).find(n => n.endsWith('.bin'));
+  const ranged = await call('/resources/' + packName, { headers: { Range: 'bytes=0-15' }, status: 206 });
+  assert.equal(ranged.response.headers.get('content-length'), '16');
+  await call('/resources/' + packName, { headers: { Range: 'bytes=9999999999-' }, status: 416 });
+  await call('/auth/logout', { cookie: newSession.cookie, body: {} });
+  assert.equal((await call('/api/game/session', { cookie: newSession.cookie })).json().authenticated, false);
+  // batch phải hoàn tác toàn bộ khi một câu lệnh lỗi.
+  assert.throws(() => db.batch([db.prepare("UPDATE game_saves SET revision=99 WHERE user_id='old-id'"), db.prepare("INSERT INTO game_saves VALUES('old-id',1,'{}',0)")]));
+  assert.equal(db.sql.prepare("SELECT revision FROM game_saves WHERE user_id='old-id'").get().revision, 7);
+  await new Promise(resolve => server.close(resolve));
+  db.close();
+  db = openDatabase(filename);
+  assert.equal(db.sql.prepare("SELECT revision FROM game_saves WHERE user_id='old-id'").get().revision, 7);
+  assert.equal(db.sql.prepare("SELECT id FROM local_accounts WHERE username='oldplayer'").get().id, 'old-id');
+  console.log('PASS: HTTP registration/login, header forgery, CSRF, admin role, canonical catalog, claim once, original save, password change, logout, byte ranges, transaction rollback, durable database.');
+} finally {
+  if (server.listening) await new Promise(resolve => server.close(resolve));
+  db.close();
+  rmSync(directory, { recursive: true, force: true });
+}

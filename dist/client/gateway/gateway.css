@@ -1,0 +1,95 @@
+:root {
+  color-scheme: dark;
+  color: #f4e7cb;
+  background: #101115;
+  font: 1rem/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body { margin: 0; }
+
+.gateway {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding:
+    max(1.25rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  background:
+    linear-gradient(180deg, #14152145, #17172740 34%, #131019b8),
+    #212536 url("/gateway/background.webp") center center / cover no-repeat;
+}
+
+.gateway-content {
+  width: min(100%, 27rem);
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  color: #ffe8a6;
+  font-size: clamp(1.9rem, 8vw, 3.15rem);
+  line-height: 1.12;
+  text-align: center;
+  text-shadow: 0 .075em .15em #20150c, 0 .045em .04em #20150c;
+  text-wrap: balance;
+}
+
+.panel {
+  border: 1px solid #b59867;
+  border-radius: .375rem;
+  box-shadow: inset 0 0 0 3px #1b1c29, inset 0 0 0 4px #71634d, 0 .35rem 1.5rem #10101980;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  text-align: center;
+  background: linear-gradient(180deg, #2b2d43, #222336);
+}
+
+.panel p {
+  min-block-size: 1.5em;
+  margin: 0;
+  color: #f4e7cb;
+}
+
+.action {
+  display: inline-flex;
+  min-height: 2.875rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.125rem;
+  padding: .625rem 1.125rem;
+  border: 1px solid #d0b887;
+  border-radius: .25rem;
+  box-shadow: inset 0 0 .45rem #e3bf7530;
+  color: #fff2d6;
+  background: linear-gradient(180deg, #725635, #4e3923);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.action:hover { background: linear-gradient(180deg, #80633f, #5a422a); }
+.action:active { background: #45311e; }
+.action:focus-visible, .secondary-action:focus-visible { outline: 2px solid #fff0b0; outline-offset: .2rem; }
+
+
+.secondary-action {
+  display: block;
+  width: fit-content;
+  padding: .5rem;
+  margin: .5rem auto -.5rem;
+  color: #e1cda6;
+  font-size: .9rem;
+  text-underline-offset: .2em;
+}
+
+noscript { display: block; margin-top: .75rem; }
+
+.registration-help{margin-top:1.25rem;padding-top:1rem;border-top:1px solid #71634d;text-align:left;font-size:1rem;line-height:1.6}.registration-help summary{color:#ffe8a6;cursor:pointer;font-weight:600}.registration-help ol{padding-left:1.4rem}.registration-help li+li{margin-top:.65rem}.registration-help p{font-size:1rem;margin-bottom:0}

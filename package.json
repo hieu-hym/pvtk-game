@@ -1,0 +1,7 @@
+{
+  "name": "pvtk-ubuntu",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.12.0 <25" },
+  "scripts": { "start": "node server/server.mjs", "test": "node server/test.mjs" }
+}

@@ -1,0 +1,11 @@
+Việt hóa giao diện khởi động
+client/standalone.html — tiêu đề, nhãn trợ năng, tìm kiếm, quản lý bản lưu, bảng điều khiển, hộp thoại kỹ năng, chiến lực, trang bị, ghép đồ, thành và bản đồ, hai thông báo lỗi khởi động.
+web/native-login-boot.js — văn bản khuyến cáo, nút vào game, trạng thái tải và thử lại. Chữ khuyến cáo trên ảnh gốc được trình bày lại bằng văn bản tiếng Việt trong khung dùng tài nguyên từ APK.
+web/native-login.js — đăng nhập, chọn/tạo/xóa/khôi phục nhân vật, chọn phe, hiển thị cấp, kiểm tra tên, báo lỗi và trạng thái tải.
+client/entry-pledge-standalone.js — thông báo xác nhận, lỗi nhập, vào game, thử lại. Đây là tệp của một luồng riêng; trang standalone.html thực tế dùng màn hình khuyến cáo.
+web/standalone-save.js — trạng thái bản lưu, hộp thoại xác nhận ghi đè, nhập, xuất và khôi phục. Giữ nguyên tên tệp xuất theo bản gốc.
+Giữ nguyên số dòng và thứ tự dòng trong năm tệp, ID, biểu thức nội suy, số liệu, kiểm tra độ dài tên và sự kiện cảm ứng. Ba lựa chọn bộ lọc kỹ năng hiển thị tiếng Việt và giữ nguyên giá trị tiếng Trung mà chương trình dùng khi lọc.
+Ghi chú cần duyệt
+“恢复角色” được rút gọn thành “Khôi phục” trong nút dành riêng cho nhân vật. “装备赋灵” tạm dùng “Phú linh trang bị”. Câu mô tả “镶嵌破碎” tạm dịch “vỡ khảm”, giữ nguyên hệ quả bảo toàn thuộc tính trong bản gốc.
+Phiên bản độc lập ghi 23 viên bảo thạch đầu có tỷ lệ 100%, từ viên thứ 24 là 50%. Bản HTML dành cho máy chủ ghi mốc khác. Bản dịch dùng đúng thông số của trang độc lập.
+Bảng thuật ngữ kèm theo gồm thuật ngữ và địa danh xuất hiện trong phần đã dịch. Các đoạn hội thoại, tên vật phẩm, nhiệm vụ và kỹ năng phát sinh từ dữ liệu trò chơi không thuộc năm tệp này.
